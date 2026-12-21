@@ -1,6 +1,6 @@
 # GymPass Prime 🏋️‍♂️💳
 
-[![Go Version](https://img.shields.io/github/go-mod/go-version/gympass/backend?color=00ADD8&logo=go)](https://golang.org)
+[![Go Version](https://img.shields.io/github/go-mod/go-version/AnirudhKaplish/GymPass?filename=backend%2Fgo.mod&color=00ADD8&logo=go)](https://golang.org)
 [![Next.js Version](https://img.shields.io/badge/Next.js-16.2-black?style=flat&logo=next.js)](https://nextjs.org)
 [![React Version](https://img.shields.io/badge/React-19.0-blue?style=flat&logo=react)](https://react.dev)
 [![GORM SQLite](https://img.shields.io/badge/GORM-SQLite-orange?style=flat&logo=sqlite)](https://gorm.io)
