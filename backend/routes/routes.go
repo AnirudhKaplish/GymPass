@@ -44,19 +44,24 @@ func SetupRouter() *gin.Engine {
 	// Uploaded gym photos (directory listing is off)
 	r.Static("/uploads", config.AppConfig.UploadDir)
 
+	// One shared budget for every sign-in and sign-up route
+	limitSignIn := middleware.RateLimiter()
+
 	api := r.Group("/api")
 	{
 		// 1. Member authentication (phone OTP)
 		auth := api.Group("/auth")
-		auth.Use(middleware.RateLimiter())
+		auth.Use(limitSignIn)
 		{
 			auth.POST("/send-otp", controllers.SendOTP)
 			auth.POST("/verify-otp", controllers.VerifyOTP)
+			auth.POST("/demo", controllers.DemoMemberLogin) // only in DEMO_MODE
 		}
 
 		// 2. Gym owner authentication (email + password)
-		api.POST("/owner/register", middleware.RateLimiter(), controllers.OwnerRegister)
-		api.POST("/owner/login", middleware.RateLimiter(), controllers.OwnerLogin)
+		api.POST("/owner/register", limitSignIn, controllers.OwnerRegister)
+		api.POST("/owner/login", limitSignIn, controllers.OwnerLogin)
+		api.POST("/owner/demo", limitSignIn, controllers.DemoOwnerLogin) // only in DEMO_MODE
 
 		// 3. Member routes
 		userRoutes := api.Group("/user")

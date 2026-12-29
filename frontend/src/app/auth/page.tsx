@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { userApi, setAuth } from '../../lib/api';
+import { userApi, setAuth, IS_DEMO } from '../../lib/api';
 import { Dumbbell, Phone, KeyRound, Loader2, ArrowLeft, ShieldAlert } from 'lucide-react';
 import Link from 'next/link';
 
@@ -108,6 +108,21 @@ function AuthForm() {
     }
   };
 
+  const handleDemo = async () => {
+    setLoading(true);
+    setError('');
+    try {
+      const res = await userApi.demoLogin();
+      setAuth(res.token, 'user');
+      localStorage.setItem('gympass_phone', res.user.phone);
+      localStorage.setItem('gympass_onboarded', 'true');
+      router.push('/dashboard');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'The demo sign-in failed.');
+      setLoading(false);
+    }
+  };
+
   const handleVerifyOTP = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!otp || otp.length !== 6) {
@@ -163,7 +178,7 @@ function AuthForm() {
           />
           <h2 className="text-xl font-black text-white uppercase tracking-tight">Access Gate</h2>
           <span className="text-[9px] text-[#A0A0A0] font-bold uppercase tracking-widest">
-            Enter your mobile number to check into the floor
+            {IS_DEMO ? 'Look around as a member' : 'Enter your mobile number to check into the floor'}
           </span>
         </div>
 
@@ -187,7 +202,18 @@ function AuthForm() {
           </div>
         )}
 
-        {step === 1 ? (
+        {IS_DEMO && (
+          <div className="flex flex-col gap-3">
+            <button type="button" onClick={handleDemo} disabled={loading} className="w-full py-3.5 btn-red text-center text-xs font-black shadow-lg">
+              {loading ? <Loader2 className="w-4.5 h-4.5 animate-spin mx-auto" /> : 'Enter as the demo member'}
+            </button>
+            <p className="text-center text-xs text-[#A0A0A0]">
+              This is a shared demo account. Payments are simulated{isFirebaseConfigured ? '.' : ' and phone sign-in is turned off here.'}
+            </p>
+          </div>
+        )}
+
+        {IS_DEMO && !isFirebaseConfigured ? null : step === 1 ? (
           <form onSubmit={handleSendOTP} className="flex flex-col gap-5">
             <div className="flex flex-col gap-1.5">
               <label className="text-[9px] font-bold text-[#A0A0A0] uppercase tracking-widest">Mobile Number</label>

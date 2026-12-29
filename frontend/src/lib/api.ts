@@ -1,5 +1,8 @@
 export const BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080/api';
 
+/** True on the public demo, where visitors sign in to shared demo accounts. */
+export const IS_DEMO = process.env.NEXT_PUBLIC_DEMO === 'true';
+
 /** Uploaded gym photos are served from the API host (without the /api suffix). */
 export function assetUrl(path: string): string {
   if (!path) return '';
@@ -262,6 +265,9 @@ function geoQuery(params: { lat?: number; lng?: number; q?: string; radius_km?: 
 // ---------- Member API ----------
 
 export const userApi = {
+  demoLogin: () =>
+    request<{ token: string; is_onboarded: boolean; user: UserDashboard['user']; role: string }>('/auth/demo', json('POST')),
+
   sendOTP: (phone: string) =>
     request<{ message: string; otp_dev_bypass?: string }>('/auth/send-otp', json('POST', { phone })),
 
@@ -316,6 +322,9 @@ export const userApi = {
 // ---------- Owner API ----------
 
 export const ownerApi = {
+  demoLogin: () =>
+    request<{ token: string; owner: { id: number; name: string; email: string } }>('/owner/demo', json('POST')),
+
   login: (email: string, password: string) =>
     request<{ token: string; owner: { id: number; name: string; email: string } }>('/owner/login', json('POST', { email, password })),
 

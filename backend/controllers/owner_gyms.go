@@ -159,6 +159,11 @@ func OwnerUploadPhotos(c *gin.Context) {
 		return
 	}
 
+	if config.AppConfig.DemoMode {
+		c.JSON(http.StatusForbidden, gin.H{"error": "Photo uploads are turned off in the public demo"})
+		return
+	}
+
 	existing, err := repository.CountGymPhotos(gym.ID)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Database error counting photos"})

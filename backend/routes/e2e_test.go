@@ -45,6 +45,12 @@ func setup(t *testing.T) http.Handler {
 		t.Fatalf("open test database: %v", err)
 	}
 	database.DB = db
+	t.Cleanup(func() {
+		// Windows cannot delete the temporary database while it is open.
+		if sqlDB, err := db.DB(); err == nil {
+			_ = sqlDB.Close()
+		}
+	})
 	database.RunMigrations()
 
 	return routes.SetupRouter()

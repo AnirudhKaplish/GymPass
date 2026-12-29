@@ -19,6 +19,7 @@ type Config struct {
 	RazorpayKeyID     string
 	RazorpayKeySecret string
 	DevMode           bool
+	DemoMode          bool
 	SeedDemoData      bool
 
 	OTPExpiry        int // in seconds
@@ -36,6 +37,11 @@ type Config struct {
 
 var AppConfig *Config
 
+// MockPayments reports whether the built-in payment simulator may stand in for Razorpay.
+func (c *Config) MockPayments() bool {
+	return c.DevMode || c.DemoMode
+}
+
 func LoadConfig() {
 	err := godotenv.Load()
 	if err != nil {
@@ -43,6 +49,9 @@ func LoadConfig() {
 	}
 
 	devMode := getEnv("DEV_MODE", "false") == "true"
+	// A public demo: one-click sign-in to two shared demo accounts and simulated
+	// payments. Unlike DEV_MODE it never accepts made-up codes for other numbers.
+	demoMode := getEnv("DEMO_MODE", "false") == "true"
 
 	AppConfig = &Config{
 		DBDriver:          getEnv("DB_DRIVER", "sqlite"),
@@ -53,7 +62,8 @@ func LoadConfig() {
 		RazorpayKeyID:     getEnv("RAZORPAY_KEY_ID", "rzp_test_mock_id_123"),
 		RazorpayKeySecret: getEnv("RAZORPAY_KEY_SECRET", "rzp_test_mock_secret_abc"),
 		DevMode:           devMode,
-		SeedDemoData:      getEnv("SEED_DEMO_DATA", strconv.FormatBool(devMode)) == "true",
+		DemoMode:          demoMode,
+		SeedDemoData:      getEnv("SEED_DEMO_DATA", strconv.FormatBool(devMode || demoMode)) == "true",
 
 		OTPExpiry:        getEnvAsInt("OTP_EXPIRY", 300),        // Default 5 mins
 		QRRefreshSeconds: getEnvAsInt("QR_REFRESH_SECONDS", 60), // Default 60 seconds

@@ -90,8 +90,8 @@ func InitiatePayment(c *gin.Context) {
 	amountPaise := int(math.Round(quote.Amount * 100))
 
 	var orderID string
-	// In dev mode with the placeholder keys, skip the Razorpay API call.
-	if config.AppConfig.DevMode && config.AppConfig.RazorpayKeyID == mockRazorpayKeyID {
+	// In dev or demo mode with the placeholder keys, skip the Razorpay API call.
+	if config.AppConfig.MockPayments() && config.AppConfig.RazorpayKeyID == mockRazorpayKeyID {
 		orderID = "order_mock_" + models.GenerateUUID()
 	} else {
 		client := razorpay.NewClient(config.AppConfig.RazorpayKeyID, config.AppConfig.RazorpayKeySecret)
@@ -177,8 +177,8 @@ func VerifyPayment(c *gin.Context) {
 		return
 	}
 
-	if config.AppConfig.DevMode && req.RazorpaySignature == "mock_signature_bypass" {
-		// Allowed bypass in dev mode only
+	if config.AppConfig.MockPayments() && req.RazorpaySignature == "mock_signature_bypass" {
+		// Allowed bypass in dev and demo mode only
 	} else if err := verifyRazorpaySignature(req.RazorpayOrderID, req.RazorpayPaymentID, req.RazorpaySignature, config.AppConfig.RazorpayKeySecret); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid payment signature verification failed"})
 		return

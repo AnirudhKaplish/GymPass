@@ -66,6 +66,15 @@ This starts Postgres, the API on port 8080 and the site on port 3000. Photos liv
 * Frontend: `cd frontend && npm ci && npm run build && npm start`
 * Hosting split that works well: frontend on Vercel, backend on a small VPS or any host that gives it a persistent disk (for uploads) and Postgres.
 
+**Public demo on Vercel**
+
+Two Vercel projects from this repo, plus any hosted Postgres:
+
+* API: root directory `backend`, Go preset, with `DEMO_MODE=true`, `DB_DRIVER=postgres`, `DATABASE_URL`, `JWT_SECRET` and `UPLOAD_DIR=/tmp/uploads`.
+* Site: root directory `frontend`, with `NEXT_PUBLIC_DEMO=true` and `NEXT_PUBLIC_API_URL=https://<api project>/api`.
+
+`DEMO_MODE` adds one-click sign-in to a shared demo member and owner, simulates payments and turns photo uploads off. Do not use it for a real gym. Keep `DEV_MODE` off.
+
 ## 5. HTTPS
 
 The site and the API must both be served over HTTPS. Phones only allow location and camera on HTTPS pages, and the "install as app" feature needs it too. Put Caddy, Nginx or your host's built-in TLS in front of ports 3000 and 8080 (a Caddy file with two `reverse_proxy` lines is enough).

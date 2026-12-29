@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Loader2 } from 'lucide-react';
-import { ownerApi, setAuth } from '../lib/api';
+import { ownerApi, setAuth, IS_DEMO } from '../lib/api';
 
 export default function OwnerAuthForm({ mode }: { mode: 'login' | 'register' }) {
   const router = useRouter();
@@ -33,6 +33,19 @@ export default function OwnerAuthForm({ mode }: { mode: 'login' | 'register' }) 
     }
   };
 
+  const enterDemo = async () => {
+    setError('');
+    setLoading(true);
+    try {
+      const res = await ownerApi.demoLogin();
+      setAuth(res.token, 'owner');
+      router.push('/owner/dashboard');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'The demo sign-in failed');
+      setLoading(false);
+    }
+  };
+
   return (
     <div className="flex-grow flex items-center justify-center min-h-screen p-6">
       <div className="w-full max-w-md flex flex-col gap-6">
@@ -46,6 +59,15 @@ export default function OwnerAuthForm({ mode }: { mode: 'login' | 'register' }) 
           </div>
 
           {error && <div className="p-3 rounded-lg bg-red-500/10 border border-red-500/25 text-red-300 text-xs">{error}</div>}
+
+          {IS_DEMO && !isRegister && (
+            <div className="flex flex-col gap-3">
+              <button type="button" onClick={enterDemo} disabled={loading} className="py-3.5 btn-red text-xs font-black">
+                {loading ? <Loader2 className="w-4 h-4 animate-spin mx-auto" /> : 'Enter as the demo owner'}
+              </button>
+              <p className="text-center text-xs text-[#A0A0A0]">A shared demo account with two gyms. Or sign in with your own:</p>
+            </div>
+          )}
 
           <form onSubmit={submit} className="flex flex-col gap-4">
             {isRegister && (
