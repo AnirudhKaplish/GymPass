@@ -13,6 +13,8 @@ Designed with a **Matte Black and Gold** look: smooth transitions, parallax laye
 
 ---
 
+**Live demo:** sign in as the [demo member](https://gym-pass-aknee.vercel.app/auth) or the [demo owner](https://gym-pass-aknee.vercel.app/owner/login). The accounts are shared, payments are simulated and phone sign-in is turned off there.
+
 ## How it works
 
 **Members**
