@@ -20,6 +20,7 @@ func RunMigrations() {
 		&models.Session{},
 		&models.Notification{},
 		&models.OTPLog{},
+		&models.UsedQRToken{},
 	)
 
 	if err != nil {

@@ -324,7 +324,12 @@ func OwnerScan(c *gin.Context) {
 			c.JSON(http.StatusConflict, gin.H{"error": "This member is checked in at another gym and must punch out there first"})
 			return
 		}
-		if !utils.MarkQRTokenUsed(tokenID, tokenExpiry) {
+		fresh, err := repository.MarkQRTokenUsed(tokenID, tokenExpiry)
+		if err != nil {
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "Could not check this QR code. Please scan again"})
+			return
+		}
+		if !fresh {
 			c.JSON(http.StatusForbidden, gin.H{"error": "This QR code was already scanned. Ask the member to refresh it."})
 			return
 		}
@@ -371,7 +376,12 @@ func OwnerScan(c *gin.Context) {
 		c.JSON(http.StatusForbidden, gin.H{"error": "Access Denied: " + memberName + " has no active membership or prepaid hours at " + gym.Name})
 		return
 	}
-	if !utils.MarkQRTokenUsed(tokenID, tokenExpiry) {
+	fresh, err := repository.MarkQRTokenUsed(tokenID, tokenExpiry)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Could not check this QR code. Please scan again"})
+		return
+	}
+	if !fresh {
 		c.JSON(http.StatusForbidden, gin.H{"error": "This QR code was already scanned. Ask the member to refresh it."})
 		return
 	}

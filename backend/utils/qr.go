@@ -5,7 +5,6 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
-	"sync"
 	"time"
 
 	"gympass/backend/config"
@@ -77,29 +76,4 @@ func VerifyQRToken(tokenString string) (int, string, time.Time, error) {
 	}
 
 	return claims.UserID, claims.ID, claims.ExpiresAt.Time, nil
-}
-
-var (
-	usedQRMu     sync.Mutex
-	usedQRTokens = make(map[string]time.Time)
-)
-
-// MarkQRTokenUsed records a token as consumed. It returns false when the token
-// has already been used, which stops one QR code from punching in and out twice.
-func MarkQRTokenUsed(tokenID string, expiresAt time.Time) bool {
-	usedQRMu.Lock()
-	defer usedQRMu.Unlock()
-
-	now := time.Now()
-	for id, exp := range usedQRTokens {
-		if now.After(exp) {
-			delete(usedQRTokens, id)
-		}
-	}
-
-	if _, used := usedQRTokens[tokenID]; used {
-		return false
-	}
-	usedQRTokens[tokenID] = expiresAt
-	return true
 }

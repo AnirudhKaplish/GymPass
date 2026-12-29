@@ -69,7 +69,8 @@ func (l *lookups) gym(id uint) models.Gym {
 // RunMaintenance does the periodic housekeeping:
 //  1. closes visits that were never punched out,
 //  2. expires memberships whose end date has passed,
-//  3. sends "about to expire" reminders.
+//  3. sends "about to expire" reminders,
+//  4. forgets used QR codes that have expired.
 func RunMaintenance(now time.Time) {
 	defer func() {
 		if r := recover(); r != nil {
@@ -81,6 +82,9 @@ func RunMaintenance(now time.Time) {
 	closeStaleSessions(now, cache)
 	expireMemberships(now, cache)
 	sendExpiryReminders(now, cache)
+	if err := repository.DeleteExpiredQRTokens(now); err != nil {
+		log.Printf("[SCHEDULER] ERROR: clearing used QR codes: %v", err)
+	}
 }
 
 func closeStaleSessions(now time.Time, cache *lookups) {
